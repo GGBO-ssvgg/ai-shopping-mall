@@ -192,13 +192,3 @@ DB_NAME=zx_mall
 DIFY_BASE_URL=https://your-dify-domain/v1
 DIFY_API_KEY=app-xxxxxxxxxxxxxxxxxxxxxx
 ```
-
-## 许可证
-
-本项目为课程设计/演示项目，仅供学习交流使用。
-
-## 联系人
-
-- 项目作者：[your-name]
-- GitHub：[your-github-url]
-- 最后更新：2026-06-27
