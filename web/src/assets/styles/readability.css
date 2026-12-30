@@ -1,0 +1,84 @@
+/* Readability pass: keep secondary information compact without making it tiny. */
+
+/* Shared user-facing surfaces */
+.product-meta>small{font-size:11px}
+.product-meta h3{font-size:16px}
+.product-meta p{font-size:13px}
+.product-bottom span,.product-bottom del{font-size:11px}
+.tabs button,.sorts button{font-size:12px}
+.filter-head button,.filter-group label,.check-chips button{font-size:12px}
+.filter-group>b,.result-toolbar span,.ai-result-note p{font-size:12px}
+.ai-result-note p strong{font-size:13px}
+.breadcrumbs{font-size:13px}
+.brand-label{font-size:11px}
+.subtitle,.rating-line{font-size:13px}
+.option-row{font-size:13px}
+.color-options button{font-size:12px}
+.ai-summary-head strong{font-size:14px}
+.ai-summary-head small{font-size:11px}
+.ai-summary>p{font-size:12px}
+.ai-summary>div:last-child span{font-size:11px}
+.cart-table-head{font-size:12px}
+.cart-desc span{font-size:10px}
+.cart-desc strong{font-size:14px}
+.cart-desc small,.cart-desc b{font-size:11px}
+.cart-summary>div,.cart-summary>p{font-size:12px}
+.coupon{font-size:12px}
+.account-user strong{font-size:13px}
+.account-user small{font-size:11px}
+.account-nav>button,.order-tabs button{font-size:13px}
+.order-head{font-size:11px}
+.order-body>div:nth-child(2) strong{font-size:13px}
+.order-body>div:nth-child(2) small{font-size:11px}
+.order-price small{font-size:11px}
+.order-actions button{font-size:11px}
+.logistics strong{font-size:12px}
+.logistics small,.logistics button{font-size:11px}
+.ai-drawer header strong{font-size:14px}
+.ai-drawer header small,.agent-mode button{font-size:11px}
+.message p{font-size:12px}
+.quick-prompts button,.chat-composer textarea{font-size:11px}
+.chat-composer small{font-size:9px}
+
+/* Merchant console */
+.admin-store strong{font-size:13px}
+.admin-store small{font-size:10px}
+.admin-sidebar>p{font-size:10px}
+.admin-sidebar>button{font-size:13px}
+.admin-sidebar>button b{font-size:10px}
+.admin-sidebar>button i{font-size:9px}
+.admin-help strong{font-size:11px}
+.admin-help small{font-size:9px}
+.admin-welcome span{font-size:11px}
+.admin-welcome h1{font-size:28px}
+.admin-welcome p{font-size:13px}
+.admin-welcome button{font-size:12px}
+.metric-grid small{font-size:11px}
+.metric-grid strong{font-size:23px}
+.metric-grid p{font-size:10px}
+.card-title strong{font-size:15px}
+.card-title small{font-size:10px}
+.card-title button{font-size:10px}
+.y-labels,.x-labels{font-size:9px}
+.insight>span{font-size:10px}
+.insight strong{font-size:12px}
+.insight p{font-size:10px}
+.insight button{font-size:10px}
+.rank-row>b{font-size:11px}
+.rank-row span strong{font-size:11px}
+.rank-row span small{font-size:9px}
+.rank-row em{font-size:12px}
+.todo-card button strong{font-size:11px}
+.todo-card button small{font-size:9px}
+.todo-card button b{font-size:12px}
+.chat-intro h2{font-size:24px}
+.chat-intro p{font-size:12px}
+.chat-intro button,.copilot-input input{font-size:11px}
+.task-panel article strong{font-size:12px}
+.task-panel article small{font-size:10px}
+
+@media(max-width:760px){
+  .admin-welcome h1{font-size:24px}
+  .metric-grid strong{font-size:20px}
+  .product-meta h3{font-size:14px}
+}

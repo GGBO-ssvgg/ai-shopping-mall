@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智选商城 · AI 智能购物原型</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="readability.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand" data-nav="home" aria-label="返回首页">
+        <span class="brand-mark">智</span>
+        <span><strong>智选商城</strong><small>AI SHOPPING</small></span>
+      </button>
+      <nav class="main-nav" aria-label="主导航">
+        <button class="nav-link active" data-nav="home">首页</button>
+        <button class="nav-link" data-nav="products">全部商品</button>
+        <button class="nav-link" data-nav="orders">我的订单</button>
+        <button class="nav-link ai-nav" data-open-ai><span>✦</span> AI 导购</button>
+      </nav>
+      <div class="top-actions">
+        <label class="search-box">
+          <span>⌕</span>
+          <input id="globalSearch" placeholder="搜索商品、品牌或直接描述需求">
+          <kbd>Enter</kbd>
+        </label>
+        <button class="icon-button cart-button" data-nav="cart" aria-label="购物车">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L20 8H6.1M10 20h.01M17 20h.01"/></svg>
+          <span id="cartBadge">2</span>
+        </button>
+        <button class="user-pill" id="roleSwitch">
+          <span class="avatar">林</span>
+          <span><strong id="roleName">林小满</strong><small id="roleLabel">切换至商家端</small></span>
+          <b>⌄</b>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ==================== 首页 ==================== -->
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div class="hero-content">
+            <span class="eyebrow">✦ 你的专属 AI 购物搭子</span>
+            <h1>不用翻遍全网，<br><em>说出需求</em>就够了。</h1>
+            <p>从理解偏好、筛选商品到对比决策，智选 Agent 帮你把"想要"变成"买对"。</p>
+            <div class="prompt-box">
+              <span class="spark">✦</span>
+              <input id="heroPrompt" value="想给女朋友选一份 500 元以内、有设计感的生日礼物">
+              <button data-ask-ai>帮我挑选 <span>→</span></button>
+            </div>
+            <div class="prompt-suggestions">
+              <span>试试：</span>
+              <button data-prompt="通勤降噪耳机，预算 800 元">通勤降噪耳机</button>
+              <button data-prompt="适合租房的高颜值小家电">租房幸福好物</button>
+              <button data-prompt="父亲节送礼，实用不俗套">父亲节礼物</button>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div class="orb orb-one"></div><div class="orb orb-two"></div>
+            <div class="ai-card">
+              <div class="ai-card-head"><span class="agent-face">✦</span><div><strong>智选 Agent</strong><small><i></i> 正在为你分析</small></div><span>•••</span></div>
+              <div class="intent-tags"><span>预算 ≤ ¥500</span><span>女生礼物</span><span>设计感</span></div>
+              <p>我筛选了 328 件商品，并结合评价质量、送礼氛围和近期价格，找到了 3 个高匹配方案。</p>
+              <div class="mini-product"><div class="product-art art-lamp">◒</div><div><small>匹配度 96%</small><strong>拾光氛围台灯</strong><b>¥329</b></div><button>→</button></div>
+              <div class="thinking"><span></span><span></span><span></span> 正在比较用户评价</div>
+            </div>
+            <div class="float-note note-one">♥ 4.9 高分好评</div>
+            <div class="float-note note-two">↓ 近 30 天好价</div>
+          </div>
+        </div>
+
+        <div class="section-wrap category-section">
+          <div class="section-heading"><div><span class="section-kicker">探索灵感</span><h2>从喜欢的分类开始</h2></div><button data-nav="products">查看全部 <span>→</span></button></div>
+          <div class="category-grid">
+            <button class="category-card coral" data-category="数码科技"><span>⌁</span><div><strong>数码科技</strong><small>智能与效率</small></div><b>128+</b></button>
+            <button class="category-card lilac" data-category="家居生活"><span>⌂</span><div><strong>家居生活</strong><small>治愈每一天</small></div><b>246+</b></button>
+            <button class="category-card mint" data-category="美妆个护"><span>✿</span><div><strong>美妆个护</strong><small>悦己新灵感</small></div><b>189+</b></button>
+            <button class="category-card blue" data-category="运动户外"><span>≈</span><div><strong>运动户外</strong><small>自在去探索</small></div><b>96+</b></button>
+          </div>
+        </div>
+
+        <div class="section-wrap product-section">
+          <div class="section-heading"><div><span class="section-kicker">AI 猜你喜欢</span><h2>为你精选的好物</h2></div><div class="tabs"><button class="active">综合推荐</button><button>近期好价</button><button>高分口碑</button></div></div>
+          <div class="product-grid" id="homeProducts"></div>
+        </div>
+
+        <div class="section-wrap ai-banner">
+          <div><span class="agent-face large">✦</span><span class="pulse-ring"></span></div>
+          <div><span>有选择困难？</span><h2>让 AI 先替你做做功课</h2><p>告诉我预算、场景和偏好，几秒钟给你清晰的购买建议。</p></div>
+          <button data-open-ai>开始和 AI 聊聊 <span>→</span></button>
+        </div>
+      </section>
+
+      <!-- ==================== 商品列表 ==================== -->
+      <section class="page" id="page-products">
+        <div class="catalog-hero section-wrap">
+          <div><span class="section-kicker">SMART CATALOG</span><h1>找到真正适合你的那一件</h1><p>共 1,286 件精选商品 · AI 已完成口碑与价格分析</p></div>
+          <div class="catalog-orb">✦<small>AI<br>已分析</small></div>
+        </div>
+        <div class="catalog-layout section-wrap">
+          <aside class="filters">
+            <div class="filter-head"><strong>筛选商品</strong><button id="resetFilters">重置</button></div>
+            <div class="filter-group"><b>商品分类</b><label><input type="checkbox" checked> 全部商品 <span>1286</span></label><label><input type="checkbox"> 数码科技 <span>328</span></label><label><input type="checkbox"> 家居生活 <span>246</span></label><label><input type="checkbox"> 美妆个护 <span>189</span></label><label><input type="checkbox"> 运动户外 <span>96</span></label></div>
+            <div class="filter-group"><b>价格区间</b><div class="price-inputs"><input value="0"><i>—</i><input value="1000"></div><div class="range-track"><span></span></div></div>
+            <div class="filter-group"><b>智能标签</b><div class="check-chips"><button>AI 推荐</button><button>近期好价</button><button>高分口碑</button><button>库存充足</button></div></div>
+          </aside>
+          <div class="catalog-main">
+            <div class="result-toolbar"><div><strong>全部商品</strong><span>找到 1,286 件商品</span></div><div class="sorts"><button class="active">综合</button><button>销量</button><button>价格 ↕</button><button>好评率</button></div></div>
+            <div class="ai-result-note"><span>✦</span><p><strong>AI 选品提示</strong> 根据你的浏览偏好，已优先展示高颜值、口碑稳定的商品。</p><button data-open-ai>调整推荐</button></div>
+            <div class="product-grid catalog-products" id="catalogProducts"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 商品详情 ==================== -->
+      <section class="page" id="page-detail">
+        <div class="section-wrap breadcrumbs"><button data-nav="home">首页</button><span>/</span><button data-nav="products">数码科技</button><span>/</span><b>云感降噪耳机 Pro</b></div>
+        <div class="detail-layout section-wrap">
+          <div class="gallery"><div class="thumbs"><button class="active"><span class="art-headphone">◖</span></button><button><span class="art-headphone side">◗</span></button><button><span class="art-headphone case">▰</span></button><button><span class="art-headphone detail">◉</span></button></div><div class="main-image"><span class="detail-tag">AI 推荐 · 匹配度 95%</span><div class="headphone-large">◖<i>◗</i></div><button class="heart">♡</button></div></div>
+          <div class="product-info">
+            <span class="brand-label">NOVA AUDIO</span><h1>云感降噪耳机 Pro</h1><p class="subtitle">45dB 深度降噪 · 40 小时续航 · Hi-Res 无损音质</p>
+            <div class="rating-line"><b>4.9</b><span>★★★★★</span><a>2,386 条评价</a><i></i><a>月销 1,200+</a></div>
+            <div class="price-panel"><small>到手价</small><strong><i>¥</i>699</strong><del>¥899</del><span>限时直降 ¥200</span><p>价格趋势：<b>近 30 天低价</b></p></div>
+            <div class="option-row"><label>选择颜色</label><div class="color-options"><button class="active"><i class="black"></i>曜石黑</button><button><i class="cream"></i>云雾白</button><button><i class="purple"></i>星云紫</button></div></div>
+            <div class="option-row"><label>服务保障</label><div class="service-list"><span>✓ 7 天无理由</span><span>✓ 1 年质保</span><span>✓ 闪电发货</span></div></div>
+            <div class="purchase-row"><div class="quantity"><button>-</button><span>1</span><button>+</button></div><button class="secondary-buy" data-add-cart>加入购物车</button><button class="primary-buy" data-buy-now>立即购买</button></div>
+            <div class="ai-summary"><div class="ai-summary-head"><span>✦</span><strong>AI 评价总结</strong><small>基于 2,386 条真实评价</small></div><p>用户普遍认可它的<strong>降噪效果和佩戴舒适度</strong>，通勤地铁场景表现突出。少数用户反馈触控需要适应。</p><div><span>降噪出色 <b>94%</b></span><span>佩戴舒适 <b>91%</b></span><span>续航稳定 <b>89%</b></span></div></div>
+          </div>
+        </div>
+        <div class="detail-tabs section-wrap"><button class="active">商品详情</button><button>规格参数</button><button>用户评价 2386</button><button>购买问答</button></div>
+        <div class="detail-story section-wrap"><span>沉浸，从安静开始</span><h2>把世界调成你喜欢的音量</h2><p>自适应声学算法实时感知环境，让每一次通勤、专注与远行都有恰到好处的安静。</p><div class="feature-grid"><article><b>45<small>dB</small></b><span>深度主动降噪</span></article><article><b>40<small>h</small></b><span>超长综合续航</span></article><article><b>5.2</b><span>低延迟蓝牙</span></article></div></div>
+      </section>
+
+      <!-- ==================== 购物车 ==================== -->
+      <section class="page" id="page-cart">
+        <div class="section-wrap simple-head"><div><span class="section-kicker">SHOPPING BAG</span><h1>购物袋 <small>2 件商品</small></h1></div><button data-nav="products">继续逛逛 →</button></div>
+        <div class="cart-layout section-wrap">
+          <div class="cart-list">
+            <div class="cart-table-head"><label><input type="checkbox" checked> 全选</label><span>商品信息</span><span>单价</span><span>数量</span><span>小计</span></div>
+            <article class="cart-item"><input type="checkbox" checked><div class="cart-art art-headphone">◖</div><div class="cart-desc"><span>NOVA AUDIO</span><strong>云感降噪耳机 Pro</strong><small>曜石黑 / 标准版</small><b>7 天无理由退换</b></div><div class="cart-price">¥699<del>¥899</del></div><div class="quantity"><button>-</button><span>1</span><button>+</button></div><strong class="line-total">¥699</strong><button class="delete">×</button></article>
+            <article class="cart-item"><input type="checkbox" checked><div class="cart-art art-lamp">◒</div><div class="cart-desc"><span>LIGHT MOMENT</span><strong>拾光氛围台灯</strong><small>落日橙 / 无线版</small><b>AI 推荐礼物</b></div><div class="cart-price">¥329<del>¥399</del></div><div class="quantity"><button>-</button><span>1</span><button>+</button></div><strong class="line-total">¥329</strong><button class="delete">×</button></article>
+          </div>
+          <aside class="cart-summary"><h3>订单结算</h3><div><span>商品合计</span><b>¥1,028</b></div><div><span>运费</span><b class="free">免运费</b></div><div><span>优惠</span><b class="discount">- ¥80</b></div><button class="coupon">▣ 使用优惠券 <span>1 张可用 ›</span></button><hr><div class="grand-total"><span>应付总额<small>已优惠 ¥80</small></span><strong><i>¥</i>948</strong></div><button class="checkout" data-nav="pay">去结算 · 2</button><p>✓ 支付安全保障 · 7 天无理由退换</p></aside>
+        </div>
+      </section>
+
+      <!-- ==================== 我的订单 ==================== -->
+      <section class="page" id="page-orders">
+        <div class="section-wrap simple-head"><div><span class="section-kicker">MY ORDERS</span><h1>我的订单</h1></div><button class="outline-button" data-open-ai>✦ 询问订单助手</button></div>
+        <div class="section-wrap account-layout">
+          <aside class="account-nav"><div class="account-user"><span class="avatar large-avatar">林</span><div><strong>林小满</strong><small>普通会员 · 320 成长值</small></div></div>
+            <button class="active" data-nav="orders">订单中心 <span>›</span></button>
+            <button data-nav="profile">个人信息 <span>›</span></button>
+            <button data-nav="profile">我的收藏 <span>›</span></button>
+            <button data-nav="profile">收货地址 <span>›</span></button>
+            <button data-nav="profile">售后服务 <span>›</span></button>
+            <button data-nav="profile">账户设置 <span>›</span></button>
+          </aside>
+          <div class="orders-main"><div class="order-tabs"><button class="active">全部订单 <span>3</span></button><button>待付款 <span>1</span></button><button>待发货</button><button>待收货 <span>1</span></button><button>待评价 <span>1</span></button></div>
+            <article class="order-card"><div class="order-head"><span>2026-06-20</span><span>订单号 ZM202606201028</span><b class="shipping">运输中</b></div><div class="order-body"><div class="cart-art art-headphone">◖</div><div><strong>云感降噪耳机 Pro</strong><small>曜石黑 / 标准版 × 1</small></div><div class="order-price"><small>实付款</small><strong>¥699</strong></div><div class="order-actions"><button class="primary-small" data-nav="order-detail">查看物流</button><button data-nav="order-detail">订单详情</button></div></div><div class="logistics"><span>●</span><p><strong>包裹已到达【上海浦东分拨中心】</strong><small>预计明天 18:00 前送达</small></p><button data-open-ai>询问 AI →</button></div></article>
+            <article class="order-card"><div class="order-head"><span>2026-06-18</span><span>订单号 ZM202606181105</span><b class="pending">待付款</b></div><div class="order-body"><div class="cart-art art-lamp">◒</div><div><strong>拾光氛围台灯</strong><small>落日橙 / 无线版 × 1</small></div><div class="order-price"><small>实付款</small><strong>¥329</strong></div><div class="order-actions"><button class="primary-small" data-nav="pay">立即付款</button><button>取消订单</button></div></div></article>
+            <article class="order-card"><div class="order-head"><span>2026-06-10</span><span>订单号 ZM202606102233</span><b class="done">已完成</b></div><div class="order-body"><div class="cart-art art-cup">◐</div><div><strong>恒温智能马克杯</strong><small>象牙白 / 350ml × 1</small></div><div class="order-price"><small>实付款</small><strong>¥249</strong></div><div class="order-actions"><button class="primary-small">去评价</button><button data-nav="order-detail">订单详情</button></div></div></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 订单详情 ==================== -->
+      <section class="page" id="page-order-detail">
+        <div class="section-wrap breadcrumbs"><button data-nav="orders">我的订单</button><span>/</span><b>订单详情</b></div>
+        <div class="section-wrap order-detail-layout">
+          <div class="order-detail-main">
+            <!-- 物流进度 -->
+            <div class="detail-block">
+              <div class="order-status-banner shipping">
+                <div class="status-icon-wrap">
+                  <span class="status-big-icon">◎</span>
+                </div>
+                <div>
+                  <h2>运输中</h2>
+                  <p>包裹已到达【上海浦东分拨中心】，预计明天 18:00 前送达</p>
+                </div>
+                <button class="outline-button" data-open-ai>✦ 询问 AI 客服</button>
+              </div>
+              <div class="logistics-timeline">
+                <div class="timeline-item active"><div class="dot"></div><div><strong>包裹到达【上海浦东分拨中心】</strong><small>2026-06-21 14:32</small></div></div>
+                <div class="timeline-item"><div class="dot"></div><div><strong>包裹已从【杭州转运中心】发出</strong><small>2026-06-21 06:18</small></div></div>
+                <div class="timeline-item"><div class="dot"></div><div><strong>商家已发货 · 顺丰速运 SF1234567890</strong><small>2026-06-20 19:45</small></div></div>
+                <div class="timeline-item"><div class="dot"></div><div><strong>支付成功，等待商家发货</strong><small>2026-06-20 16:22</small></div></div>
+                <div class="timeline-item"><div class="dot"></div><div><strong>订单已提交</strong><small>2026-06-20 16:20</small></div></div>
+              </div>
+            </div>
+
+            <!-- 商品信息 -->
+            <div class="detail-block">
+              <h3 class="block-title">商品信息</h3>
+              <div class="order-goods-row">
+                <div class="cart-art art-headphone">◖</div>
+                <div class="goods-info"><strong>云感降噪耳机 Pro</strong><small>NOVA AUDIO · 曜石黑 / 标准版</small></div>
+                <div class="goods-meta"><span>¥699</span><small>× 1</small></div>
+              </div>
+              <div class="order-goods-footer">
+                <span>运费：免运费</span>
+                <span>优惠：- ¥200</span>
+                <strong>实付：¥699</strong>
+              </div>
+            </div>
+
+            <!-- 收货地址 -->
+            <div class="detail-block">
+              <h3 class="block-title">收货信息</h3>
+              <div class="address-row">
+                <div class="address-icon">📍</div>
+                <div><strong>林小满 · 138 **** 8888</strong><p>上海市浦东新区张江高科技园区博云路 2 号浦软大厦 18 楼</p></div>
+              </div>
+            </div>
+
+            <!-- 订单信息 -->
+            <div class="detail-block">
+              <h3 class="block-title">订单信息</h3>
+              <div class="info-grid">
+                <div><span>订单编号</span><b>ZM202606201028</b></div>
+                <div><span>下单时间</span><b>2026-06-20 16:20</b></div>
+                <div><span>支付方式</span><b>支付宝</b></div>
+                <div><span>支付时间</span><b>2026-06-20 16:22</b></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 侧边操作 -->
+          <aside class="order-detail-side">
+            <div class="side-block">
+              <h3>订单操作</h3>
+              <button class="primary-buy full-width">确认收货</button>
+              <button class="secondary-buy full-width" style="margin-top:10px">申请售后</button>
+              <button class="text-button" data-open-ai>✦ 联系 AI 客服</button>
+            </div>
+            <div class="side-block ai-service-hint">
+              <div class="ai-summary-head"><span>✦</span><strong>AI 客服提示</strong></div>
+              <p>你的包裹正在运输中，预计明日送达。如有疑问可以直接询问我，我来帮你处理。</p>
+              <button data-open-ai>和 AI 聊聊 →</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 支付页 ==================== -->
+      <section class="page" id="page-pay">
+        <div class="section-wrap breadcrumbs"><button data-nav="cart">购物袋</button><span>/</span><b>支付订单</b></div>
+        <div class="pay-layout section-wrap">
+          <div class="pay-main">
+            <div class="detail-block">
+              <h3 class="block-title">确认订单</h3>
+              <div class="order-goods-row">
+                <div class="cart-art art-headphone">◖</div>
+                <div class="goods-info"><strong>云感降噪耳机 Pro</strong><small>曜石黑 / 标准版 × 1</small></div>
+                <div class="goods-meta"><span>¥699</span></div>
+              </div>
+              <div class="order-goods-row">
+                <div class="cart-art art-lamp">◒</div>
+                <div class="goods-info"><strong>拾光氛围台灯</strong><small>落日橙 / 无线版 × 1</small></div>
+                <div class="goods-meta"><span>¥329</span></div>
+              </div>
+              <div class="order-goods-footer">
+                <span>运费：免运费</span>
+                <span>优惠券：- ¥80</span>
+                <strong>应付：¥948</strong>
+              </div>
+            </div>
+
+            <div class="detail-block">
+              <h3 class="block-title">收货地址</h3>
+              <div class="address-row">
+                <div class="address-icon">📍</div>
+                <div><strong>林小满 · 138 **** 8888</strong><p>上海市浦东新区张江高科技园区博云路 2 号浦软大厦 18 楼</p></div>
+                <button class="text-button" data-nav="profile">更改</button>
+              </div>
+            </div>
+
+            <div class="detail-block">
+              <h3 class="block-title">选择支付方式</h3>
+              <div class="pay-methods">
+                <label class="pay-method-item active" id="pm-alipay">
+                  <input type="radio" name="payMethod" checked>
+                  <span class="pay-icon alipay-icon">支</span>
+                  <div><strong>支付宝</strong><small>余额 ¥1,284.50</small></div>
+                  <span class="check-mark">✓</span>
+                </label>
+                <label class="pay-method-item" id="pm-wechat">
+                  <input type="radio" name="payMethod">
+                  <span class="pay-icon wechat-icon">微</span>
+                  <div><strong>微信支付</strong><small>亿万用户的选择</small></div>
+                  <span class="check-mark"></span>
+                </label>
+                <label class="pay-method-item" id="pm-card">
+                  <input type="radio" name="payMethod">
+                  <span class="pay-icon card-icon">卡</span>
+                  <div><strong>银行卡</strong><small>储蓄卡 / 信用卡</small></div>
+                  <span class="check-mark"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <aside class="pay-side">
+            <div class="side-block pay-summary">
+              <h3>支付摘要</h3>
+              <div class="summary-row"><span>商品合计</span><b>¥1,028</b></div>
+              <div class="summary-row"><span>运费</span><b class="free">免运费</b></div>
+              <div class="summary-row"><span>优惠券</span><b class="discount">- ¥80</b></div>
+              <hr>
+              <div class="grand-total"><span>应付总额</span><strong><i>¥</i>948</strong></div>
+              <div class="pay-countdown">支付剩余时间：<b id="countdown">14:59</b></div>
+              <button class="primary-buy full-width" id="doPayBtn">确认支付 ¥948</button>
+              <p class="pay-safe">✓ 支付安全加密 · 7 天无理由退换</p>
+            </div>
+            <div class="side-block" style="margin-top:16px">
+              <div class="ai-summary-head"><span>✦</span><strong>AI 温馨提示</strong></div>
+              <p style="font-size:13px;color:var(--muted);margin:8px 0 0">这两件商品均有 <strong>7 天无理由退换</strong>，收货后如有问题随时联系我。</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 支付成功 ==================== -->
+      <section class="page" id="page-pay-success">
+        <div class="pay-success-wrap section-wrap">
+          <div class="success-card">
+            <div class="success-circle">✓</div>
+            <h1>支付成功</h1>
+            <p>订单已确认，商家将在 24 小时内发货</p>
+            <div class="success-order-info">
+              <div><span>订单编号</span><b>ZM202606221648</b></div>
+              <div><span>支付金额</span><b>¥948</b></div>
+              <div><span>支付方式</span><b id="paidMethod">支付宝</b></div>
+            </div>
+            <div class="success-actions">
+              <button class="primary-buy" data-nav="order-detail">查看订单</button>
+              <button class="secondary-buy" data-nav="home">继续购物</button>
+            </div>
+            <div class="ai-summary" style="margin-top:24px">
+              <div class="ai-summary-head"><span>✦</span><strong>AI 客服已就位</strong></div>
+              <p>收货后如需售后、查询物流，直接和我说就好 👋</p>
+              <button data-open-ai style="margin-top:8px">和 AI 聊聊 →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 个人中心 ==================== -->
+      <section class="page" id="page-profile">
+        <div class="section-wrap simple-head"><div><span class="section-kicker">MY ACCOUNT</span><h1>个人中心</h1></div></div>
+        <div class="section-wrap account-layout">
+          <aside class="account-nav">
+            <div class="account-user"><span class="avatar large-avatar">林</span><div><strong>林小满</strong><small>普通会员 · 320 成长值</small></div></div>
+            <button data-nav="orders">订单中心 <span>›</span></button>
+            <button class="active">个人信息 <span>›</span></button>
+            <button data-profile-tab="favorites">我的收藏 <span>›</span></button>
+            <button data-profile-tab="address">收货地址 <span>›</span></button>
+            <button data-profile-tab="aftersale">售后服务 <span>›</span></button>
+            <button data-profile-tab="settings">账户设置 <span>›</span></button>
+          </aside>
+          <div class="profile-content">
+            <!-- 个人信息 tab -->
+            <div class="profile-tab active" id="ptab-info">
+              <h2 class="profile-section-title">基本信息</h2>
+              <div class="profile-form">
+                <div class="avatar-upload">
+                  <div class="avatar-big">林</div>
+                  <button class="text-button">更换头像</button>
+                </div>
+                <div class="form-row"><label>昵称</label><input value="林小满"></div>
+                <div class="form-row"><label>手机号</label><input value="138 **** 8888" disabled><button class="text-button">更换</button></div>
+                <div class="form-row"><label>邮箱</label><input value="linxiaoman@example.com"></div>
+                <div class="form-row"><label>性别</label>
+                  <div class="radio-group">
+                    <label><input type="radio" name="gender" checked> 女</label>
+                    <label><input type="radio" name="gender"> 男</label>
+                    <label><input type="radio" name="gender"> 保密</label>
+                  </div>
+                </div>
+                <div class="form-row"><label>生日</label><input type="date" value="1998-04-12"></div>
+                <button class="primary-buy save-btn">保存修改</button>
+              </div>
+            </div>
+
+            <!-- 收货地址 tab -->
+            <div class="profile-tab" id="ptab-address">
+              <div class="tab-head-row"><h2 class="profile-section-title">收货地址</h2><button class="outline-button" id="addAddressBtn">+ 新增地址</button></div>
+              <div class="address-list">
+                <div class="address-card default-addr">
+                  <div class="addr-tag">默认</div>
+                  <div class="addr-info">
+                    <div><strong>林小满</strong> <span>138 **** 8888</span></div>
+                    <p>上海市浦东新区张江高科技园区博云路 2 号浦软大厦 18 楼</p>
+                  </div>
+                  <div class="addr-actions"><button class="text-button">编辑</button><button class="text-button danger">删除</button></div>
+                </div>
+                <div class="address-card">
+                  <div class="addr-info">
+                    <div><strong>林小满</strong> <span>186 **** 2345</span></div>
+                    <p>北京市海淀区中关村大街 27 号</p>
+                  </div>
+                  <div class="addr-actions"><button class="text-button">设为默认</button><button class="text-button">编辑</button><button class="text-button danger">删除</button></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 我的收藏 tab -->
+            <div class="profile-tab" id="ptab-favorites">
+              <h2 class="profile-section-title">我的收藏</h2>
+              <div class="product-grid" id="favProducts"></div>
+            </div>
+
+            <!-- 售后服务 tab -->
+            <div class="profile-tab" id="ptab-aftersale">
+              <h2 class="profile-section-title">售后服务</h2>
+              <div class="aftersale-empty">
+                <span>◎</span>
+                <p>暂无进行中的售后申请</p>
+                <button data-open-ai>✦ 联系 AI 客服</button>
+              </div>
+            </div>
+
+            <!-- 账户设置 tab -->
+            <div class="profile-tab" id="ptab-settings">
+              <h2 class="profile-section-title">账户设置</h2>
+              <div class="settings-list">
+                <div class="setting-item"><span>消息通知</span><label class="toggle"><input type="checkbox" checked><span></span></label></div>
+                <div class="setting-item"><span>个性化推荐</span><label class="toggle"><input type="checkbox" checked><span></span></label></div>
+                <div class="setting-item"><span>AI 导购助手</span><label class="toggle"><input type="checkbox" checked><span></span></label></div>
+                <div class="setting-item"><span>隐私模式</span><label class="toggle"><input type="checkbox"><span></span></label></div>
+                <div class="setting-item danger"><span>注销账户</span><button class="text-button danger">申请注销 →</button></div>
+              </div>
+              <button class="secondary-buy" style="margin-top:24px" data-nav="login">退出登录</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 登录/注册 ==================== -->
+      <section class="page" id="page-login">
+        <div class="auth-wrap">
+          <div class="auth-left">
+            <div class="auth-brand">
+              <span class="brand-mark">智</span>
+              <span><strong>智选商城</strong><small>AI SHOPPING</small></span>
+            </div>
+            <div class="auth-visual">
+              <div class="auth-orb"></div>
+              <div class="auth-ai-card">
+                <div class="ai-card-head"><span class="agent-face">✦</span><div><strong>智选 Agent</strong><small>欢迎加入</small></div></div>
+                <p>登录后我会记住你的喜好，让每次推荐都更懂你。</p>
+                <div class="intent-tags"><span>个性化推荐</span><span>订单追踪</span><span>专属优惠</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="auth-right">
+            <div class="auth-form-wrap">
+              <div class="auth-tabs">
+                <button class="auth-tab active" id="loginTab">登录</button>
+                <button class="auth-tab" id="registerTab">注册</button>
+              </div>
+
+              <!-- 登录表单 -->
+              <form class="auth-form active" id="loginForm">
+                <h2>欢迎回来 👋</h2>
+                <p class="auth-desc">请输入你的账号信息</p>
+                <div class="input-group">
+                  <label>手机号 / 邮箱</label>
+                  <input type="text" placeholder="请输入手机号或邮箱" value="138****8888">
+                </div>
+                <div class="input-group">
+                  <label>密码</label>
+                  <input type="password" placeholder="请输入密码" value="••••••••">
+                </div>
+                <div class="auth-options">
+                  <label class="remember"><input type="checkbox" checked> 记住我</label>
+                  <button type="button" class="text-button">忘记密码？</button>
+                </div>
+                <button type="button" class="primary-buy full-width" id="doLoginBtn">登录</button>
+                <div class="social-divider"><span>或使用第三方账号登录</span></div>
+                <div class="social-buttons">
+                  <button type="button" class="social-btn"><span class="wechat-icon">微</span> 微信登录</button>
+                  <button type="button" class="social-btn"><span class="alipay-icon">支</span> 支付宝登录</button>
+                </div>
+              </form>
+
+              <!-- 注册表单 -->
+              <form class="auth-form" id="registerForm">
+                <h2>创建账号 🎉</h2>
+                <p class="auth-desc">注册即享 AI 专属导购服务</p>
+                <div class="input-group">
+                  <label>昵称</label>
+                  <input type="text" placeholder="给自己起个好听的名字">
+                </div>
+                <div class="input-group">
+                  <label>手机号</label>
+                  <div class="input-with-btn">
+                    <input type="tel" placeholder="请输入手机号">
+                    <button type="button" class="text-button code-btn">获取验证码</button>
+                  </div>
+                </div>
+                <div class="input-group">
+                  <label>验证码</label>
+                  <input type="text" placeholder="请输入 6 位验证码">
+                </div>
+                <div class="input-group">
+                  <label>设置密码</label>
+                  <input type="password" placeholder="8 位以上，含字母和数字">
+                </div>
+                <div class="auth-options">
+                  <label class="remember"><input type="checkbox" checked> 我已阅读并同意<button type="button" class="text-button">《用户协议》</button></label>
+                </div>
+                <button type="button" class="primary-buy full-width" id="doRegisterBtn">注册并登录</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 商家后台 ==================== -->
+      <section class="page admin-page" id="page-admin">
+        <div class="admin-shell section-wrap">
+          <aside class="admin-sidebar">
+            <div class="admin-store"><span>木</span><div><strong>木屿生活馆</strong><small>旗舰店 · 营业中</small></div></div>
+            <p>工作台</p>
+            <button class="active" data-admin-tab="dashboard"><span>⌁</span>经营概览</button>
+            <button data-admin-tab="products"><span>▦</span>商品管理 <b>128</b></button>
+            <button data-admin-tab="orders-admin"><span>▤</span>订单管理 <b class="alert">12</b></button>
+            <button data-admin-tab="customers"><span>◎</span>客户管理</button>
+            <p>AI 智能运营</p>
+            <button data-admin-tab="ai"><span>✦</span>AI 运营助手 <i>NEW</i></button>
+            <button data-admin-tab="copywriting"><span>◫</span>商品文案生成</button>
+            <button data-admin-tab="reviews"><span>◔</span>评价洞察</button>
+            <div class="admin-help"><span>?</span><strong>需要帮助？</strong><small>联系平台运营顾问</small></div>
+          </aside>
+
+          <!-- 经营概览 -->
+          <div class="admin-content" id="adminDashboard">
+            <div class="admin-welcome"><div><span>2026 年 6 月 22 日 · 星期一</span><h1>下午好，林店长 👋</h1><p>今日经营稳步增长，AI 为你发现了 <strong>3 个可优化项</strong>。</p></div><button data-admin-tab="ai">✦ 查看 AI 经营简报</button></div>
+            <div class="metric-grid"><article><span class="metric-icon orange">¥</span><div><small>今日成交额</small><strong>¥28,640</strong><p><b>↑ 18.6%</b> 较昨日</p></div></article><article><span class="metric-icon purple">▤</span><div><small>支付订单</small><strong>186</strong><p><b>↑ 12.3%</b> 较昨日</p></div></article><article><span class="metric-icon blue">◎</span><div><small>访客数</small><strong>3,892</strong><p><b>↑ 8.5%</b> 较昨日</p></div></article><article><span class="metric-icon green">%</span><div><small>支付转化率</small><strong>4.78%</strong><p><em>↓ 0.3%</em> 较昨日</p></div></article></div>
+            <div class="admin-grid"><article class="data-card sales-card"><div class="card-title"><div><strong>销售趋势</strong><small>近 7 日成交额</small></div><div><button class="active">7 天</button><button>30 天</button></div></div><div class="chart"><div class="y-labels"><span>30k</span><span>20k</span><span>10k</span><span>0</span></div><svg viewBox="0 0 650 220" preserveAspectRatio="none"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b5cff" stop-opacity=".35"/><stop offset="1" stop-color="#6b5cff" stop-opacity="0"/></linearGradient></defs><path class="gridline" d="M0 40H650 M0 95H650 M0 150H650 M0 205H650"/><path class="area" d="M0 170 C55 160 75 120 120 132 S195 150 240 104 S315 86 360 105 S440 155 480 88 S575 48 650 64 L650 220 L0 220Z"/><path class="line" d="M0 170 C55 160 75 120 120 132 S195 150 240 104 S315 86 360 105 S440 155 480 88 S575 48 650 64"/><g class="dots"><circle cx="0" cy="170" r="4"/><circle cx="120" cy="132" r="4"/><circle cx="240" cy="104" r="4"/><circle cx="360" cy="105" r="4"/><circle cx="480" cy="88" r="4"/><circle cx="650" cy="64" r="5"/></g></svg><div class="x-labels"><span>06/16</span><span>06/17</span><span>06/18</span><span>06/19</span><span>06/20</span><span>06/21</span><span>今日</span></div></div></article>
+              <article class="data-card ai-insight-card"><div class="card-title"><div><strong>✦ AI 经营洞察</strong><small>刚刚更新</small></div><button>查看全部</button></div><div class="insight high"><span>库存</span><div><strong>云朵香薰机库存告急</strong><p>按当前销量预计 2.5 天售罄，建议补货 80 件。</p></div><button>去补货</button></div><div class="insight medium"><span>转化</span><div><strong>详情页转化率下降 8%</strong><p>建议优化首图和卖点文案，AI 已生成新版本。</p></div><button>查看建议</button></div><div class="insight low"><span>机会</span><div><strong>"露营灯"搜索热度上升</strong><p>近 7 日增长 46%，可考虑增加相关商品。</p></div><button>选品分析</button></div></article>
+            </div>
+            <div class="admin-grid bottom-grid"><article class="data-card"><div class="card-title"><div><strong>热销商品 TOP 5</strong><small>按今日成交额排序</small></div><button>商品管理 →</button></div><div class="rank-row"><b>01</b><div class="tiny-art art-lamp">◒</div><span><strong>拾光氛围台灯</strong><small>销量 86 · 库存 214</small></span><em>¥28,294</em></div><div class="rank-row"><b>02</b><div class="tiny-art art-cup">◐</div><span><strong>恒温智能马克杯</strong><small>销量 62 · 库存 98</small></span><em>¥15,438</em></div><div class="rank-row"><b>03</b><div class="tiny-art art-speaker">◉</div><span><strong>小岛蓝牙音箱</strong><small>销量 41 · 库存 132</small></span><em>¥12,259</em></div></article><article class="data-card todo-card"><div class="card-title"><div><strong>待办事项</strong><small>建议今日完成</small></div></div><button><span class="todo-icon orange">▤</span><div><strong>待发货订单</strong><small>最早订单已等待 3 小时</small></div><b>12</b><i>›</i></button><button><span class="todo-icon blue">↩</span><div><strong>退款 / 售后</strong><small>2 条即将超时</small></div><b>5</b><i>›</i></button><button><span class="todo-icon purple">✎</span><div><strong>待审核 AI 文案</strong><small>批量生成任务已完成</small></div><b>8</b><i>›</i></button></article></div>
+          </div>
+
+          <!-- 商品管理 -->
+          <div class="admin-content hidden" id="adminProducts">
+            <div class="admin-welcome"><div><h1>商品管理</h1><p>共 128 件商品 · 3 件库存预警</p></div><button class="primary-buy" id="addProductBtn">+ 新增商品</button></div>
+            <div class="product-filter-bar">
+              <div class="sorts">
+                <button class="active">全部 128</button>
+                <button>在售 115</button>
+                <button>已下架 10</button>
+                <button>库存预警 <b class="alert-badge">3</b></button>
+              </div>
+              <div class="product-search"><input placeholder="搜索商品名称或编号"><button>搜索</button></div>
+            </div>
+            <div class="admin-product-table">
+              <div class="table-head"><span>商品信息</span><span>价格</span><span>库存</span><span>销量</span><span>状态</span><span>操作</span></div>
+              <div class="table-row"><div class="trow-goods"><div class="tiny-art art-lamp">◒</div><div><strong>拾光氛围台灯</strong><small>SKU: LM-001 · 家居生活</small></div></div><div>¥329</div><div class="stock ok">214</div><div>1,286</div><div><span class="status-tag on">在售</span></div><div class="row-actions"><button class="text-button" data-admin-tab="copywriting">AI 文案</button><button class="text-button">编辑</button><button class="text-button danger">下架</button></div></div>
+              <div class="table-row"><div class="trow-goods"><div class="tiny-art art-cup">◐</div><div><strong>恒温智能马克杯</strong><small>SKU: MC-002 · 数码科技</small></div></div><div>¥249</div><div class="stock warning">98</div><div>962</div><div><span class="status-tag on">在售</span></div><div class="row-actions"><button class="text-button" data-admin-tab="copywriting">AI 文案</button><button class="text-button">编辑</button><button class="text-button danger">下架</button></div></div>
+              <div class="table-row"><div class="trow-goods"><div class="tiny-art art-speaker">◉</div><div><strong>小岛蓝牙音箱</strong><small>SKU: BS-003 · 数码科技</small></div></div><div>¥299</div><div class="stock ok">132</div><div>841</div><div><span class="status-tag on">在售</span></div><div class="row-actions"><button class="text-button" data-admin-tab="copywriting">AI 文案</button><button class="text-button">编辑</button><button class="text-button danger">下架</button></div></div>
+              <div class="table-row"><div class="trow-goods"><div class="tiny-art art-headphone">◖</div><div><strong>云感降噪耳机 Pro</strong><small>SKU: HP-004 · 数码科技</small></div></div><div>¥699</div><div class="stock danger">12</div><div>523</div><div><span class="status-tag on">在售</span></div><div class="row-actions"><button class="text-button" data-admin-tab="copywriting">AI 文案</button><button class="text-button">编辑</button><button class="text-button danger">下架</button></div></div>
+              <div class="table-row"><div class="trow-goods"><div class="tiny-art tone-pink">✿</div><div><strong>花屿香氛礼盒</strong><small>SKU: AR-005 · 美妆个护</small></div></div><div>¥459</div><div class="stock ok">67</div><div>318</div><div><span class="status-tag off">已下架</span></div><div class="row-actions"><button class="text-button" data-admin-tab="copywriting">AI 文案</button><button class="text-button">编辑</button><button class="text-button green">上架</button></div></div>
+            </div>
+          </div>
+
+          <!-- 订单管理 -->
+          <div class="admin-content hidden" id="adminOrdersAdmin">
+            <div class="admin-welcome"><div><h1>订单管理</h1><p>今日新增 186 笔 · 待发货 12 笔</p></div><button class="outline-button">导出数据</button></div>
+            <div class="product-filter-bar">
+              <div class="sorts"><button class="active">全部</button><button>待付款</button><button>待发货 <b class="alert-badge">12</b></button><button>已发货</button><button>退款/售后 <b class="alert-badge">5</b></button></div>
+            </div>
+            <div class="admin-product-table">
+              <div class="table-head"><span>订单号</span><span>商品</span><span>买家</span><span>实付</span><span>状态</span><span>操作</span></div>
+              <div class="table-row"><div>ZM202606221001</div><div>云感降噪耳机 Pro</div><div>l**n</div><div>¥699</div><div><span class="status-tag warning">待发货</span></div><div class="row-actions"><button class="primary-small">去发货</button><button class="text-button">详情</button></div></div>
+              <div class="table-row"><div>ZM202606221002</div><div>拾光氛围台灯 × 2</div><div>z**g</div><div>¥658</div><div><span class="status-tag warning">待发货</span></div><div class="row-actions"><button class="primary-small">去发货</button><button class="text-button">详情</button></div></div>
+              <div class="table-row"><div>ZM202606220998</div><div>恒温智能马克杯</div><div>w**y</div><div>¥249</div><div><span class="status-tag shipping">运输中</span></div><div class="row-actions"><button class="text-button">查看物流</button><button class="text-button">详情</button></div></div>
+              <div class="table-row"><div>ZM202606220956</div><div>花屿香氛礼盒</div><div>c**x</div><div>¥459</div><div><span class="status-tag blue-tag">退款中</span></div><div class="row-actions"><button class="text-button">处理退款</button><button class="text-button">详情</button></div></div>
+            </div>
+          </div>
+
+          <!-- 客户管理 -->
+          <div class="admin-content hidden" id="adminCustomers">
+            <div class="admin-welcome"><div><h1>客户管理</h1><p>累计用户 8,642 · 本月新增 234</p></div></div>
+            <div class="metric-grid" style="margin-bottom:24px">
+              <article><span class="metric-icon orange">◎</span><div><small>复购用户</small><strong>3,218</strong><p>占比 37.2%</p></div></article>
+              <article><span class="metric-icon purple">♥</span><div><small>高价值用户</small><strong>892</strong><p>人均消费 ¥2,840</p></div></article>
+              <article><span class="metric-icon blue">✉</span><div><small>本月活跃</small><strong>4,156</strong><p><b>↑ 8.1%</b> 较上月</p></div></article>
+              <article><span class="metric-icon green">★</span><div><small>好评用户</small><strong>6,831</strong><p>好评率 79%</p></div></article>
+            </div>
+            <div class="data-card" style="padding:24px">
+              <div class="card-title" style="margin-bottom:16px"><div><strong>✦ AI 用户画像洞察</strong><small>基于购买行为分析</small></div></div>
+              <div class="insight medium"><span>主力</span><div><strong>25-35 岁女性用户占比最高（48%）</strong><p>偏好家居、美妆品类，客单价在 300-600 元区间，复购率高。</p></div><button>精准营销</button></div>
+              <div class="insight low"><span>机会</span><div><strong>18-24 岁学生群体增长明显</strong><p>近 30 天新增 312 人，主要购买数码配件，建议推出学生专属优惠。</p></div><button>查看方案</button></div>
+            </div>
+          </div>
+
+          <!-- AI 运营助手 -->
+          <div class="admin-content hidden" id="adminAI">
+            <div class="admin-welcome"><div><span>AI OPERATIONS COPILOT</span><h1>AI 运营助手</h1><p>把经营问题交给智能体，从洞察到行动一步完成。</p></div><button data-admin-tab="dashboard">← 返回经营概览</button></div>
+            <div class="copilot-grid">
+              <section class="copilot-chat">
+                <div class="chat-intro"><span class="agent-face large">✦</span><h2>今天想优化什么？</h2><p>我可以分析销售、库存、用户评价，也能直接生成营销方案。</p><div><button>分析本周销售波动</button><button>找出需要补货的商品</button><button>生成 618 复盘</button><button>优化低转化商品</button></div></div>
+                <div class="copilot-input"><button>＋</button><input placeholder="例如：分析最近 7 天销量下滑的原因"><button>↑</button></div>
+              </section>
+              <aside class="task-panel">
+                <div class="card-title"><div><strong>智能体任务</strong><small>今日已执行 16 次</small></div></div>
+                <article><span class="done">✓</span><div><strong>全店库存健康检查</strong><small>发现 3 个风险商品 · 10:32</small></div></article>
+                <article><span class="done">✓</span><div><strong>昨日差评归因分析</strong><small>生成 5 条改进建议 · 09:15</small></div></article>
+                <article><span class="running">✦</span><div><strong>竞品价格监控</strong><small>正在分析 24 个同类商品...</small></div></article>
+              </aside>
+            </div>
+          </div>
+
+          <!-- 商品文案生成 -->
+          <div class="admin-content hidden" id="adminCopywriting">
+            <div class="admin-welcome"><div><h1>AI 商品文案生成</h1><p>根据商品信息一键生成多风格营销文案</p></div><button class="outline-button" data-admin-tab="dashboard">← 返回</button></div>
+            <div class="copywriting-layout">
+              <div class="copy-input-panel detail-block">
+                <h3 class="block-title">商品信息</h3>
+                <div class="form-row"><label>选择商品</label>
+                  <select id="copyProduct">
+                    <option>拾光氛围台灯 · LM-001</option>
+                    <option>恒温智能马克杯 · MC-002</option>
+                    <option>小岛蓝牙音箱 · BS-003</option>
+                    <option>云感降噪耳机 Pro · HP-004</option>
+                  </select>
+                </div>
+                <div class="form-row"><label>核心卖点</label><input placeholder="例如：日落光影、无线便携、送礼首选" value="日落光影调节、无线便携、温暖氛围感"></div>
+                <div class="form-row"><label>目标人群</label><input placeholder="例如：25-35 岁女性，追求生活品质" value="喜欢精致生活的年轻女性、送礼场景"></div>
+                <div class="copy-style-sel">
+                  <label>文案风格</label>
+                  <div class="style-options">
+                    <button class="style-btn active" data-style="marketing">营销型</button>
+                    <button class="style-btn" data-style="pro">专业型</button>
+                    <button class="style-btn" data-style="simple">简洁型</button>
+                    <button class="style-btn" data-style="story">故事型</button>
+                  </div>
+                </div>
+                <button class="primary-buy" id="genCopyBtn">✦ 一键生成文案</button>
+              </div>
+
+              <div class="copy-result-panel detail-block" id="copyResultPanel">
+                <div class="copy-result-head">
+                  <h3 class="block-title">生成结果</h3>
+                  <div class="copy-result-actions hidden" id="copyActions">
+                    <button class="text-button" id="regenBtn">重新生成</button>
+                    <button class="primary-small" id="publishCopyBtn">一键发布</button>
+                  </div>
+                </div>
+                <div class="copy-placeholder" id="copyPlaceholder">
+                  <span class="agent-face large">✦</span>
+                  <p>填写商品信息后点击生成，AI 将为你输出标题、详情描述和 SEO 关键词</p>
+                </div>
+                <div class="copy-output hidden" id="copyOutput">
+                  <div class="copy-section">
+                    <label>商品标题</label>
+                    <div class="copy-text" id="copyTitle"></div>
+                  </div>
+                  <div class="copy-section">
+                    <label>详情描述</label>
+                    <div class="copy-text" id="copyDesc"></div>
+                  </div>
+                  <div class="copy-section">
+                    <label>SEO 关键词</label>
+                    <div class="seo-tags" id="copyTags"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 评价洞察 -->
+          <div class="admin-content hidden" id="adminReviews">
+            <div class="admin-welcome"><div><h1>AI 评价洞察</h1><p>基于大模型的评价分析 · 实时更新</p></div><button class="outline-button" data-admin-tab="dashboard">← 返回</button></div>
+            <div class="reviews-layout">
+              <div class="reviews-select detail-block">
+                <div class="form-row"><label>分析商品</label>
+                  <select id="reviewProduct">
+                    <option>拾光氛围台灯 · 共 1,286 条评价</option>
+                    <option>恒温智能马克杯 · 共 962 条评价</option>
+                    <option>云感降噪耳机 Pro · 共 2,386 条评价</option>
+                  </select>
+                </div>
+              </div>
+              <div class="reviews-grid">
+                <div class="review-score-card detail-block">
+                  <h3 class="block-title">综合评分</h3>
+                  <div class="score-big"><b>4.9</b><div class="score-stars">★★★★★</div><small>基于 1,286 条评价</small></div>
+                  <div class="score-bars">
+                    <div class="bar-row"><span>5星</span><div class="bar-track"><div class="bar-fill" style="width:88%;background:#1ca879"></div></div><b>88%</b></div>
+                    <div class="bar-row"><span>4星</span><div class="bar-track"><div class="bar-fill" style="width:8%;background:#6557e8"></div></div><b>8%</b></div>
+                    <div class="bar-row"><span>3星</span><div class="bar-track"><div class="bar-fill" style="width:2%;background:#ff9a67"></div></div><b>2%</b></div>
+                    <div class="bar-row"><span>1-2星</span><div class="bar-track"><div class="bar-fill" style="width:2%;background:#ff6948"></div></div><b>2%</b></div>
+                  </div>
+                </div>
+
+                <div class="review-keywords-card detail-block">
+                  <h3 class="block-title">✦ AI 关键词提取</h3>
+                  <div class="keyword-cloud">
+                    <span class="kw-tag large positive">光线柔和</span>
+                    <span class="kw-tag large positive">颜值高</span>
+                    <span class="kw-tag medium positive">送礼好看</span>
+                    <span class="kw-tag medium positive">氛围感强</span>
+                    <span class="kw-tag medium positive">无线方便</span>
+                    <span class="kw-tag small positive">做工精细</span>
+                    <span class="kw-tag small positive">包装精美</span>
+                    <span class="kw-tag small negative">亮度偏低</span>
+                    <span class="kw-tag small negative">充电慢</span>
+                  </div>
+                </div>
+
+                <div class="review-summary-card detail-block" style="grid-column:1/-1">
+                  <h3 class="block-title">✦ AI 评价摘要</h3>
+                  <div class="review-dims">
+                    <div class="dim-item"><b>外观颜值</b><div class="dim-bar"><span style="width:96%"></span></div><em>96%</em></div>
+                    <div class="dim-item"><b>氛围效果</b><div class="dim-bar"><span style="width:91%"></span></div><em>91%</em></div>
+                    <div class="dim-item"><b>做工质量</b><div class="dim-bar"><span style="width:88%"></span></div><em>88%</em></div>
+                    <div class="dim-item"><b>物流速度</b><div class="dim-bar"><span style="width:93%"></span></div><em>93%</em></div>
+                    <div class="dim-item"><b>性价比</b><div class="dim-bar"><span style="width:85%"></span></div><em>85%</em></div>
+                  </div>
+                  <div class="ai-insight-text">
+                    <div class="insight high" style="margin-top:16px"><span>优势</span><div><strong>颜值与氛围感是核心亮点</strong><p>超过 90% 的用户提及外观精美、光线柔和，非常适合作为礼物场景主打卖点。</p></div></div>
+                    <div class="insight medium" style="margin-top:12px"><span>改进</span><div><strong>亮度调节和充电速度有待优化</strong><p>约 6% 的用户反馈最高亮度不够，建议在下一代产品中提升。</p></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <footer><div class="brand footer-brand"><span class="brand-mark">智</span><span><strong>智选商城</strong><small>懂你的智能购物平台</small></span></div><p>AI 建议仅供参考，请结合实际需求理性消费</p><div><a>帮助中心</a><a>隐私政策</a><a>关于我们</a></div></footer>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="ai-drawer" id="aiDrawer" aria-label="AI 导购对话">
+    <header><div><span class="agent-face">✦</span><div><strong>智选 Agent</strong><small><i></i> 在线 · 随时为你服务</small></div></div><button id="closeAI">×</button></header>
+    <div class="agent-mode"><button class="active">选品导购</button><button>订单客服</button><button>售后咨询</button></div>
+    <div class="chat-body" id="chatBody"><div class="date-chip">今天 15:26</div><div class="message agent-message"><span class="agent-face">✦</span><div><p>你好呀，我是你的智选购物助手 👋</p><p>告诉我想买什么、预算和使用场景，我会帮你筛选、比较并解释推荐理由。</p></div></div><div class="quick-prompts"><button data-chat-prompt="想买一款通勤用的降噪耳机，预算 800 元">🎧 选通勤耳机</button><button data-chat-prompt="帮我挑一份 500 元以内的生日礼物">🎁 挑生日礼物</button><button data-chat-prompt="查询我的订单到哪里了">📦 查询订单</button></div></div>
+    <div class="chat-composer"><div><button>＋</button><textarea id="chatInput" rows="1" placeholder="描述你的需求，越具体推荐越准确"></textarea><button class="send-button" id="sendChat">↑</button></div><small>AI 生成内容仅供参考 · 按 Enter 发送</small></div>
+  </aside>
+
+  <div class="toast" id="toast"><span>✓</span><p>已加入购物车</p></div>
+  <script src="app.js"></script>
+</body>
+</html>

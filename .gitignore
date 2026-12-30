@@ -1,0 +1,33 @@
+# 智选商城 · 项目根 .gitignore
+
+# 环境变量（含密钥）
+.env
+.env.*
+
+# 内部工作记录
+.workbuddy/
+
+# 截图临时目录
+.screenshots/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

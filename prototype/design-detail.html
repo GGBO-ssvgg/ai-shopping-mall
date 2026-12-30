@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商品详情页 · 智选商城 设计稿</title>
+<style>
+/* ========== Design System ========== */
+:root {
+  --ink: #1a1a2e;
+  --ink-soft: #4a4a5a;
+  --muted: #8c8c9e;
+  --line: #e8e8ee;
+  --line-soft: #f0f0f5;
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  
+  --accent: #e8553d;
+  --accent-dark: #c9402a;
+  --accent-soft: #fef0ee;
+  --accent-glow: rgba(232, 85, 61, 0.15);
+  
+  --purple: #7c5ce7;
+  --purple-soft: #f3f0ff;
+  
+  --green: #1ca879;
+  --green-soft: #e8f7f2;
+  --green-dark: #158a62;
+  
+  --amber: #e8853a;
+  --blue: #4a6cf7;
+  --blue-soft: #eef1ff;
+  
+  --wood-bg: #faf6f1;
+  --wood-surface: #f5efe4;
+  --wood-border: #e5d9c8;
+  --wood-accent: #8b7355;
+  --wood-dark: #5c4b3a;
+  --wood-text: #3d3226;
+  --wood-muted: #9c8b7a;
+  
+  --shadow-sm: 0 1px 4px rgba(0,0,0,.04);
+  --shadow: 0 2px 12px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 20px rgba(0,0,0,.08);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,.1);
+  
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  color: var(--ink);
+  font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+button, input { font: inherit; }
+button { color: inherit; cursor: pointer; border: 0; background: none; }
+
+img, svg { display: block; max-width: 100%; }
+
+/* ========== Layout Utilities ========== */
+.container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-left: max(28px, calc((100vw - 1320px) / 2));
+  padding-right: max(28px, calc((100vw - 1320px) / 2));
+}
+
+/* ========== Top Bar ========== */
+.topbar {
+  height: 64px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+  background: rgba(255,255,255,.88);
+}
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.brand-mark {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--accent), #f0806a);
+  color: #fff;
+  font-weight: 800;
+  font-size: 16px;
+  border-radius: 10px;
+  display: grid; place-items: center;
+}
+.brand-text { text-align: left; line-height: 1.2; }
+.brand-text strong { display: block; font-size: 15px; color: var(--ink); }
+.brand-text small { font-size: 9px; letter-spacing: 1.2px; color: var(--muted); }
+.main-nav { display: flex; gap: 4px; }
+.main-nav button {
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-weight: 500;
+  transition: all .15s;
+}
+.main-nav button:hover { background: var(--bg); color: var(--ink); }
+.main-nav button.active { color: var(--accent); font-weight: 700; background: var(--accent-soft); }
+.main-nav button.ai-nav { color: var(--purple); }
+.top-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.search-box {
+  display: flex; align-items: center;
+  height: 38px; padding: 0 12px;
+  background: var(--bg);
+  border-radius: 10px;
+  gap: 8px;
+  border: 1px solid transparent;
+  transition: all .2s;
+}
+.search-box:focus-within { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px var(--accent-glow); }
+.search-box span { font-size: 16px; color: var(--muted); }
+.search-box input {
+  width: 200px; border: 0; background: none; outline: none;
+  font-size: 13px; color: var(--ink);
+}
+.search-box input::placeholder { color: var(--muted); }
+.search-box kbd {
+  padding: 2px 8px; background: var(--line); border-radius: 5px;
+  font-size: 10px; color: var(--muted); font-family: inherit;
+}
+.icon-button {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: grid; place-items: center;
+  position: relative;
+  transition: background .15s;
+}
+.icon-button:hover { background: var(--bg); }
+.icon-button svg { width: 20px; height: 20px; stroke: var(--ink-soft); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icon-button span.badge {
+  position: absolute; top: 4px; right: 4px;
+  min-width: 18px; height: 18px;
+  background: var(--accent); color: #fff;
+  font-size: 10px; font-weight: 700;
+  border-radius: 9px;
+  display: grid; place-items: center;
+  padding: 0 4px;
+}
+.user-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 12px 5px 5px;
+  border-radius: 24px;
+  background: var(--bg);
+  transition: background .15s;
+}
+.user-pill:hover { background: var(--line-soft); }
+.user-pill .avatar {
+  width: 30px; height: 30px;
+  background: linear-gradient(135deg, var(--purple), var(--accent));
+  color: #fff;
+  font-size: 13px; font-weight: 700;
+  border-radius: 50%;
+  display: grid; place-items: center;
+}
+.user-pill div { text-align: left; line-height: 1.2; }
+.user-pill div strong { display: block; font-size: 12px; color: var(--ink); }
+.user-pill div small { font-size: 10px; color: var(--muted); }
+.user-pill > b { font-size: 10px; color: var(--muted); }
+
+/* ========== Breadcrumbs ========== */
+.breadcrumbs {
+  display: flex; align-items: center; gap: 8px;
+  padding-top: 20px; padding-bottom: 8px;
+  font-size: 13px; color: var(--muted);
+}
+.breadcrumbs button { color: var(--muted); transition: color .15s; }
+.breadcrumbs button:hover { color: var(--accent); }
+.breadcrumbs b { color: var(--ink); font-weight: 600; }
+
+/* ========== Detail Layout ========== */
+.detail-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  padding-top: 24px;
+  padding-bottom: 48px;
+  align-items: start;
+}
+
+/* ========== Gallery ========== */
+.gallery { display: flex; gap: 12px; }
+.thumbs {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.thumbs button {
+  width: 68px; height: 68px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  display: grid; place-items: center;
+  font-size: 24px;
+  color: var(--ink-soft);
+  transition: all .2s;
+}
+.thumbs button:hover { border-color: var(--muted); }
+.thumbs button.active { border-color: var(--accent); }
+.thumbs button .art { font-size: 28px; }
+
+.main-image {
+  flex: 1;
+  height: 540px;
+  background: var(--bg);
+  border-radius: var(--radius-lg);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.main-image::before {
+  content: '';
+  position: absolute;
+  width: 280px; height: 280px;
+  background: radial-gradient(circle, var(--accent-glow), transparent 70%);
+  border-radius: 50%;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+.main-image::after {
+  content: '';
+  position: absolute;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(124,92,231,.08), transparent 70%);
+  border-radius: 50%;
+  bottom: 30px; right: 30px;
+}
+.art-display {
+  position: relative; z-index: 1;
+  font-size: 150px;
+  line-height: 1;
+  color: var(--ink-soft);
+  user-select: none;
+}
+.art-display .shadow {
+  font-size: 130px;
+  color: rgba(0,0,0,.04);
+  margin-left: -20px;
+}
+.detail-tag {
+  position: absolute; top: 14px; left: 14px; z-index: 2;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px; font-weight: 700;
+  padding: 5px 12px; border-radius: 20px;
+}
+.heart-btn {
+  position: absolute; top: 12px; right: 12px; z-index: 2;
+  width: 36px; height: 36px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 17px;
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+  transition: all .2s;
+}
+.heart-btn:hover { transform: scale(1.08); }
+.heart-btn.loved { color: #e8553d; border-color: var(--accent-soft); background: var(--accent-soft); }
+
+/* ========== Product Info ========== */
+.product-info {}
+.brand-label {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 2.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.product-info h1 {
+  font-size: 28px; font-weight: 800;
+  margin: 4px 0 2px;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+}
+.subtitle {
+  font-size: 14px; color: var(--muted);
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.rating-row {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.rating-score {
+  font-size: 20px; font-weight: 800;
+  color: var(--amber);
+}
+.rating-stars { color: var(--amber); letter-spacing: 2px; font-size: 14px; }
+.rating-row a { color: var(--blue); font-size: 12px; cursor: pointer; }
+.rating-row a:hover { opacity: .8; }
+.rating-divider { width: 1px; height: 14px; background: var(--line); }
+
+/* ========== Price Panel ========== */
+.price-panel {
+  background: linear-gradient(135deg, var(--accent-soft), #fff5f3);
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  border: 1px solid rgba(232, 85, 61, 0.08);
+}
+.price-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+.price-current {
+  font-size: 38px; font-weight: 800;
+  color: var(--accent);
+  line-height: 1.2;
+}
+.price-current i { font-size: 24px; font-style: normal; margin-right: 2px; }
+.price-original {
+  font-size: 16px; color: var(--muted);
+  text-decoration: line-through;
+  margin-left: 8px;
+}
+.price-badge {
+  display: inline-block;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px; font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+.price-trend {
+  margin-top: 10px;
+  font-size: 12px; color: var(--muted);
+  display: flex; align-items: center; gap: 4px;
+}
+.price-trend b { color: var(--green); font-weight: 600; }
+
+/* ========== Options ========== */
+.option-row { margin-bottom: 12px; }
+.option-row > label {
+  display: block;
+  font-size: 12px; font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.color-options { display: flex; gap: 8px; }
+.color-options button {
+  display: flex; align-items: center; gap: 8px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  transition: all .2s;
+}
+.color-options button:hover { border-color: var(--muted); }
+.color-options button.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.color-swatch {
+  display: inline-block;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(0,0,0,.06);
+}
+.color-swatch.black { background: #2c2c2c; }
+.color-swatch.cream { background: #f5efe0; }
+.color-swatch.purple { background: #6b5e8a; }
+
+.service-list { display: flex; gap: 16px; flex-wrap: wrap; }
+.service-list span {
+  font-size: 12px; color: var(--green);
+  font-weight: 600;
+  display: flex; align-items: center; gap: 4px;
+}
+
+/* ========== Purchase Row ========== */
+.purchase-row {
+  display: flex; align-items: center; gap: 12px;
+  margin-top: 16px;
+}
+.quantity {
+  display: flex; align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+}
+.quantity button {
+  width: 36px; height: 42px;
+  background: var(--bg);
+  font-size: 16px; font-weight: 600;
+  color: var(--ink);
+  transition: all .15s;
+}
+.quantity button:hover { background: var(--line-soft); }
+.quantity span {
+  width: 40px; text-align: center;
+  font-size: 14px; font-weight: 600;
+}
+
+.primary-btn {
+  height: 44px; padding: 0 32px;
+  background: linear-gradient(135deg, var(--accent), #f06858);
+  color: #fff;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 15px;
+  transition: all .2s;
+  box-shadow: 0 4px 16px rgba(232, 85, 61, .25);
+  flex: 1;
+  max-width: 160px;
+}
+.primary-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(232, 85, 61, .35);
+}
+.primary-btn:active { transform: translateY(0); }
+
+.secondary-btn {
+  height: 44px; padding: 0 24px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all .2s;
+}
+.secondary-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.secondary-btn .plus-icon {
+  display: inline-block;
+  width: 18px; height: 18px;
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
+  margin-right: 6px;
+  vertical-align: -3px;
+  position: relative;
+}
+
+/* ========== AI Summary ========== */
+.ai-summary {
+  background: var(--wood-bg);
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 14px;
+  border: 1px solid var(--wood-border);
+  position: relative;
+  overflow: hidden;
+}
+.ai-summary::before {
+  content: '✦';
+  position: absolute;
+  top: -10px; right: 20px;
+  font-size: 60px;
+  color: rgba(139, 115, 85, .06);
+}
+.ai-summary-head {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 12px;
+}
+.ai-summary-head .ai-icon {
+  width: 26px; height: 26px;
+  background: linear-gradient(135deg, var(--purple), var(--wood-accent));
+  color: #fff;
+  border-radius: 8px;
+  display: grid; place-items: center;
+  font-size: 14px;
+}
+.ai-summary-head strong {
+  font-size: 14px; font-weight: 700;
+  color: var(--wood-text);
+}
+.ai-summary-head small {
+  font-size: 11px; color: var(--wood-muted);
+}
+.ai-summary p {
+  font-size: 13px; color: var(--wood-text);
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+.ai-highlights {
+  display: flex; gap: 12px; flex-wrap: wrap;
+}
+.ai-highlights span {
+  font-size: 12px; color: var(--wood-text);
+  background: var(--wood-surface);
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+.ai-highlights b {
+  color: var(--wood-accent);
+  font-weight: 700;
+}
+
+/* ========== Detail Tabs ========== */
+.detail-tabs {
+  display: flex; gap: 0;
+  border-bottom: 1px solid var(--line);
+  padding-top: 8px;
+  background: var(--card);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.detail-tabs button {
+  padding: 14px 24px;
+  font-size: 14px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all .2s;
+  font-weight: 500;
+}
+.detail-tabs button:hover { color: var(--ink); }
+.detail-tabs button.active {
+  color: var(--ink);
+  font-weight: 700;
+  border-bottom-color: var(--accent);
+}
+
+/* ========== Story Section ========== */
+.detail-story {
+  text-align: center;
+  padding: 60px 0;
+  position: relative;
+}
+.detail-story::before {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(232,85,61,.04), transparent 70%);
+  top: -80px; left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+}
+.story-eyebrow {
+  font-size: 11px; color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  font-weight: 600;
+}
+.detail-story h2 {
+  font-size: 32px; font-weight: 800;
+  margin: 12px 0;
+  letter-spacing: -0.5px;
+  position: relative; z-index: 1;
+}
+.detail-story > p {
+  color: var(--ink-soft);
+  font-size: 16px;
+  max-width: 520px;
+  margin: 0 auto 40px;
+  position: relative; z-index: 1;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 580px;
+  margin: 0 auto;
+  position: relative; z-index: 1;
+}
+.feature-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  transition: all .2s;
+}
+.feature-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: transparent;
+}
+.feature-card b {
+  font-size: 32px; font-weight: 800;
+  color: var(--accent);
+  display: block;
+}
+.feature-card b small {
+  font-size: 16px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.feature-card span {
+  display: block;
+  font-size: 13px; color: var(--muted);
+  margin-top: 6px;
+}
+
+/* ========== Also Like Section ========== */
+.also-like {
+  padding: 60px 0 80px;
+}
+.also-like h3 {
+  font-size: 20px; font-weight: 800;
+  margin-bottom: 24px;
+}
+.product-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.product-mini-card {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  padding: 16px;
+  text-align: center;
+  transition: all .2s;
+  cursor: pointer;
+}
+.product-mini-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: transparent;
+}
+.product-mini-card .art {
+  font-size: 48px;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+  display: block;
+}
+.product-mini-card .name {
+  font-size: 14px; font-weight: 700;
+  margin-bottom: 4px;
+}
+.product-mini-card .desc {
+  font-size: 11px; color: var(--muted);
+  margin-bottom: 8px;
+}
+.product-mini-card .price {
+  font-size: 17px; font-weight: 800;
+  color: var(--accent);
+}
+.product-mini-card .price del {
+  font-size: 12px; color: var(--muted);
+  margin-left: 4px; font-weight: 400;
+}
+
+/* ========== Footer ========== */
+.footer {
+  background: var(--ink);
+  color: rgba(255,255,255,.6);
+  padding: 40px 0 24px;
+  margin-top: 40px;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr;
+  gap: 32px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.footer-brand .brand-mark {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--accent), #f0806a);
+  border-radius: 10px;
+  display: grid; place-items: center;
+  font-size: 17px; font-weight: 800; color: #fff;
+  margin-bottom: 12px;
+}
+.footer-brand strong { font-size: 16px; color: #fff; display: block; margin-bottom: 6px; }
+.footer-brand p { font-size: 12px; line-height: 1.6; }
+.footer-col h4 { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 14px; }
+.footer-col a {
+  display: block; font-size: 12px; color: rgba(255,255,255,.5);
+  margin-bottom: 8px; transition: color .15s;
+}
+.footer-col a:hover { color: #fff; }
+.footer-bottom {
+  padding-top: 20px;
+  display: flex; justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+}
+
+/* ========== Animations ========== */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.float-anim { animation: float 4s ease-in-out infinite; }
+
+/* ========== Design Spec Overlay (for mockup display) ========== */
+.spec-watermark {
+  position: fixed;
+  top: 16px; right: 24px;
+  font-size: 11px; color: var(--muted);
+  opacity: .6;
+  z-index: 200;
+  display: flex; flex-direction: column; align-items: flex-end;
+  gap: 2px;
+}
+.spec-watermark span { font-weight: 600; color: var(--ink-soft); }
+
+/* ========== Responsive ========== */
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; gap: 32px; }
+  .product-mini-grid { grid-template-columns: repeat(2, 1fr); }
+  .feature-grid { grid-template-columns: 1fr; max-width: 300px; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Design Spec Watermark -->
+<div class="spec-watermark">
+  <span>智选商城 · 商品详情页</span>
+  1440 × 2400 · Web App Design
+</div>
+
+<!-- Top Bar -->
+<header class="topbar">
+  <div class="topbar-inner container">
+    <button class="brand">
+      <span class="brand-mark">智</span>
+      <span class="brand-text"><strong>智选商城</strong><small>AI SHOPPING</small></span>
+    </button>
+    <nav class="main-nav">
+      <button>首页</button>
+      <button class="active">全部商品</button>
+      <button>我的订单</button>
+      <button class="ai-nav">✦ AI 导购</button>
+    </nav>
+    <div class="top-actions">
+      <label class="search-box">
+        <span>⌕</span>
+        <input placeholder="搜索商品、品牌或直接描述需求">
+        <kbd>Enter</kbd>
+      </label>
+      <button class="icon-button">
+        <svg viewBox="0 0 24 24"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L20 8H6.1M10 20h.01M17 20h.01"/></svg>
+        <span class="badge">2</span>
+      </button>
+      <button class="user-pill">
+        <span class="avatar">林</span>
+        <div><strong>林小满</strong><small>切换至商家端</small></div>
+        <b>⌄</b>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Breadcrumbs -->
+<div class="breadcrumbs container">
+  <button>首页</button><span>/</span>
+  <button>数码科技</button><span>/</span>
+  <b>云感降噪耳机 Pro</b>
+</div>
+
+<!-- Main Detail Layout -->
+<div class="detail-layout container">
+
+  <!-- Left: Gallery -->
+  <div class="gallery">
+    <div class="thumbs">
+      <button class="active"><span class="art">◖</span></button>
+      <button><span class="art">◗</span></button>
+      <button><span class="art">▰</span></button>
+      <button><span class="art">◉</span></button>
+    </div>
+    <div class="main-image float-anim">
+      <span class="detail-tag">AI 推荐 · 匹配度 95%</span>
+      <div class="art-display">
+        ◖<span class="shadow">◗</span>
+      </div>
+      <button class="heart-btn">♡</button>
+    </div>
+  </div>
+
+  <!-- Right: Product Info -->
+  <div class="product-info">
+    <span class="brand-label">NOVA AUDIO</span>
+    <h1>云感降噪耳机 Pro</h1>
+    <p class="subtitle">45dB 深度降噪 · 40 小时续航 · Hi-Res 无损音质</p>
+
+    <div class="rating-row">
+      <b class="rating-score">4.9</b>
+      <span class="rating-stars">★★★★★</span>
+      <a>2,386 条评价</a>
+      <span class="rating-divider"></span>
+      <a>月销 1,200+</a>
+    </div>
+
+    <div class="price-panel">
+      <div class="price-label">到手价</div>
+      <div>
+        <span class="price-current"><i>¥</i>699</span>
+        <span class="price-original">¥899</span>
+        <span class="price-badge">限时直降 ¥200</span>
+      </div>
+      <div class="price-trend">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/></svg>
+        价格趋势：<b>近 30 天低价</b>
+      </div>
+    </div>
+
+    <div class="option-row">
+      <label>选择颜色</label>
+      <div class="color-options">
+        <button class="active"><span class="color-swatch black"></span>曜石黑</button>
+        <button><span class="color-swatch cream"></span>云雾白</button>
+        <button><span class="color-swatch purple"></span>星云紫</button>
+      </div>
+    </div>
+
+    <div class="option-row">
+      <label>服务保障</label>
+      <div class="service-list">
+        <span>✓ 7 天无理由</span>
+        <span>✓ 1 年质保</span>
+        <span>✓ 闪电发货</span>
+      </div>
+    </div>
+
+    <div class="purchase-row">
+      <div class="quantity">
+        <button>−</button>
+        <span>1</span>
+        <button>+</button>
+      </div>
+      <button class="secondary-btn">
+        <span class="plus-icon"></span>加入购物车
+      </button>
+      <button class="primary-btn">立即购买</button>
+    </div>
+
+    <div class="ai-summary">
+      <div class="ai-summary-head">
+        <span class="ai-icon">✦</span>
+        <strong>AI 评价总结</strong>
+        <small>基于 2,386 条真实评价</small>
+      </div>
+      <p>用户普遍认可它的<strong>降噪效果和佩戴舒适度</strong>，通勤地铁场景表现突出。少数用户反馈触控需要适应。</p>
+      <div class="ai-highlights">
+        <span>降噪出色 <b>94%</b></span>
+        <span>佩戴舒适 <b>91%</b></span>
+        <span>续航稳定 <b>89%</b></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Tabs -->
+<div class="detail-tabs container">
+  <button class="active">商品详情</button>
+  <button>规格参数</button>
+  <button>用户评价 2386</button>
+  <button>购买问答</button>
+</div>
+
+<!-- Story Section -->
+<div class="detail-story container">
+  <span class="story-eyebrow">沉浸，从安静开始</span>
+  <h2>把世界调成你喜欢的音量</h2>
+  <p>自适应声学算法实时感知环境，让每一次通勤、专注与远行都有恰到好处的安静。</p>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <b>45<small>dB</small></b>
+      <span>深度主动降噪</span>
+    </div>
+    <div class="feature-card">
+      <b>40<small>h</small></b>
+      <span>超长综合续航</span>
+    </div>
+    <div class="feature-card">
+      <b>5.2</b>
+      <span>低延迟蓝牙</span>
+    </div>
+  </div>
+</div>
+
+<!-- Also Like -->
+<div class="also-like container">
+  <h3>✨ 看了又看</h3>
+  <div class="product-mini-grid">
+    <div class="product-mini-card">
+      <span class="art">◒</span>
+      <div class="name">拾光氛围台灯</div>
+      <div class="desc">落日橙 · 无线版</div>
+      <div class="price">¥329 <del>¥399</del></div>
+    </div>
+    <div class="product-mini-card">
+      <span class="art">◐</span>
+      <div class="name">恒温智能马克杯</div>
+      <div class="desc">象牙白 · 350ml</div>
+      <div class="price">¥249 <del>¥299</del></div>
+    </div>
+    <div class="product-mini-card">
+      <span class="art">⌁</span>
+      <div class="name">无线充电板 Air</div>
+      <div class="desc">双设备 · 15W 快充</div>
+      <div class="price">¥189</div>
+    </div>
+    <div class="product-mini-card">
+      <span class="art">◉</span>
+      <div class="name">便携蓝牙音箱</div>
+      <div class="desc">IPX7 防水 · 12h</div>
+      <div class="price">¥459 <del>¥599</del></div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-grid container">
+    <div class="footer-brand">
+      <span class="brand-mark">智</span>
+      <strong>智选商城</strong>
+      <p>AI 驱动的智能购物体验。<br>从"想要"到"买对"，只差一个智选 Agent。</p>
+    </div>
+    <div class="footer-col">
+      <h4>购物指南</h4>
+      <a>全部商品</a><a>分类导航</a><a>品牌专区</a><a>新品首发</a>
+    </div>
+    <div class="footer-col">
+      <h4>用户服务</h4>
+      <a>我的订单</a><a>购物车</a><a>我的收藏</a><a>个人中心</a>
+    </div>
+    <div class="footer-col">
+      <h4>AI 能力</h4>
+      <a>AI 导购</a><a>智能推荐</a><a>评价洞察</a><a>价格分析</a>
+    </div>
+    <div class="footer-col">
+      <h4>关于我们</h4>
+      <a>帮助中心</a><a>联系客服</a><a>隐私政策</a><a>用户协议</a>
+    </div>
+  </div>
+  <div class="footer-bottom container">
+    <span>© 2026 智选商城 · AI Shopping</span>
+    <span>Design System v2.0 · 1440px Desktop</span>
+  </div>
+</footer>
+
+</body>
+</html>

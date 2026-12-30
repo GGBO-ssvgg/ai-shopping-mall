@@ -1,0 +1,43 @@
+:root {
+  --ink: #1a1a2e;
+  --ink-soft: #4a4a5a;
+  --muted: #8c8c9e;
+  --line: #e8e8ee;
+  --line-soft: #f0f0f5;
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --card-hover: #fafbfc;
+  --soft: #f5f6f8;
+
+  /* 原木书香色系 — 用于侧边栏和装饰元素 */
+  --wood-bg: #faf6f1;
+  --wood-surface: #f5efe4;
+  --wood-border: #e5d9c8;
+  --wood-accent: #8b7355;
+  --wood-dark: #5c4b3a;
+  --wood-text: #3d3226;
+  --wood-muted: #9c8b7a;
+  --wood-hover: #f0e6d8;
+  --wood-active: #e8dcc8;
+
+  /* 电商主色调 */
+  --accent: #e8553d;
+  --accent-dark: #c9402a;
+  --accent-soft: #fef0ee;
+  --wood: #8b7355;
+  --green: #1ca879;
+  --green-soft: #e8f7f2;
+  --green-dark: #158a62;
+  --amber: #e8853a;
+  --blue: #4a6cf7;
+  --blue-soft: #eef1ff;
+  --purple: #7c5ce7;
+  --purple-soft: #f3f0ff;
+
+  --shadow: 0 2px 12px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 20px rgba(0,0,0,.08);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,.1);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+}

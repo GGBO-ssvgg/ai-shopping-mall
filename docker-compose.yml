@@ -1,0 +1,149 @@
+# ============================================
+# 智选商城 · Docker Compose 部署
+# 一键启动：docker-compose up -d
+# 一键停止：docker-compose down
+# 查看日志：docker-compose logs -f
+# ============================================
+
+services:
+  # ===== Redis 缓存 =====
+  redis:
+    image: redis:7-alpine
+    container_name: zx-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ===== MinIO 对象存储 =====
+  minio:
+    image: minio/minio:latest
+    container_name: zx-minio
+    restart: unless-stopped
+    ports:
+      - "9001:9001"   # 管理控制台（仅本机访问）
+    volumes:
+      - minio-data:/data
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ===== MinIO 初始化（创建 bucket + 公开读取） =====
+  minio-init:
+    image: minio/mc:latest
+    container_name: zx-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    volumes:
+      - ./docker/minio-init.sh:/init.sh
+    entrypoint: ["/bin/sh", "/init.sh"]
+    restart: "no"
+
+  # ===== FastAPI 后端 =====
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: zx-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment:
+      # 应用
+      APP_NAME: "智选商城 API"
+      DEBUG: "true"
+      SECRET_KEY: "change-me-to-a-random-secret"
+
+      # MySQL（远程库，按自己的环境替换）
+      DB_HOST: "your-mysql-host"
+      DB_PORT: "3306"
+      DB_USER: "your_username"
+      DB_PASSWORD: "your-db-password"
+      DB_NAME: "zx_mall"
+
+      # Redis（Docker 内部网络）
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ""
+      REDIS_DB: "0"
+
+      # MinIO（Docker 内部网络）
+      MINIO_ENDPOINT: "minio:9000"
+      MINIO_ACCESS_KEY: "minioadmin"
+      MINIO_SECRET_KEY: "minioadmin"
+      MINIO_BUCKET: "zx-mall"
+      MINIO_SECURE: "false"
+
+      # Dify（VM 远程，按需配置）
+      DIFY_BASE_URL: "http://192.168.1.100:8080/v1"
+      DIFY_API_KEY: "app-xxxxxxxxxxxxx"
+      DIFY_TIMEOUT: "60"
+      DIFY_MAX_RETRIES: "3"
+      DIFY_GUIDE_APP_ID: ""
+      DIFY_SERVICE_APP_ID: ""
+      DIFY_COPYWRITING_APP_ID: ""
+      DIFY_REVIEW_APP_ID: ""
+      DIFY_COMPETITOR_APP_ID: ""
+      DIFY_INSIGHT_APP_ID: ""
+
+      # JWT
+      ACCESS_TOKEN_EXPIRE_MINUTES: "120"
+      REFRESH_TOKEN_EXPIRE_DAYS: "7"
+
+      # 业务规则
+      CART_EXPIRE_DAYS: "30"
+      PAYMENT_TIMEOUT_SECONDS: "900"
+      STOCK_WARNING_THRESHOLD: "10"
+
+      # 文件访问公共路径（通过 Nginx 代理）
+      MINIO_PUBLIC_URL: "/files"
+
+      # CORS（Docker 部署时允许所有源，配合 Cloudflare Tunnel）
+      CORS_ALLOW_ALL: "true"
+
+  # ===== Nginx（前端 + 反向代理） =====
+  nginx:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    container_name: zx-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+      - minio
+
+  # ===== Cloudflare Tunnel（公网访问） =====
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: zx-cloudflared
+    restart: unless-stopped
+    depends_on:
+      - nginx
+    command: tunnel --url http://nginx:80
+    # 日志中会打印公网 URL，用 docker-compose logs cloudflared 查看
+
+# ===== 数据卷 =====
+volumes:
+  redis-data:
+  minio-data:
