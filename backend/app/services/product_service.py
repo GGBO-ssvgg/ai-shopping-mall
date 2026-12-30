@@ -163,9 +163,8 @@ class ProductService:
                 discountRate=sku.discount_rate,
             ))
 
-        # AI 评价总结（暂不查询 Dify，Phase 5 再集成）
+        # AI 评价总结：当前版本不返回该字段
         review_summary = None
-        # TODO Phase 5: 查 review_summaries 表 / Redis 缓存
 
         return ProductDetail(
             id=product.id,

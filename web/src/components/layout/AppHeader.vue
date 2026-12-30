@@ -39,8 +39,7 @@ const route = useRoute()
 const router = useRouter()
 const ai = useAIStore()
 const cart = useCartStore()
-// 原型阶段：isAdmin 作为用户端/商家端切换的本地状态
-// TODO: 后续应改为从 auth store 读取真实角色，用 computed: isAdmin = auth.isMerchant || auth.isAdmin
+// isAdmin 作为用户端/商家端切换的本地状态
 const isAdmin = ref(false)
 const searchText = ref('')
 
